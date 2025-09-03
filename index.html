@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collectible Trading Advisor</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="trading-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>Collectible Trading Advisor</h1>
+                    <div class="live-indicator">
+                        <span class="pulse-dot"></span>
+                        <span>LIVE</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="currency-display">
+                        <div class="exchange-rate">
+                            <span class="currency-label">USD/CAD</span>
+                            <span id="exchangeRate">1.3542</span>
+                            <span class="rate-change positive" id="rateChange">+0.0012</span>
+                        </div>
+                    </div>
+                    <div class="current-time" id="currentTime">
+                        Friday, August 22, 2025, 2:00 PM EDT
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Quick Stats Dashboard -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🚨</div>
+                    <div class="stat-content">
+                        <h3 id="activeAlerts">5</h3>
+                        <p>Active Alerts</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💎</div>
+                    <div class="stat-content">
+                        <h3 id="opportunities">12</h3>
+                        <p>Opportunities Found</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-content">
+                        <h3 id="avgROI">14.2%</h3>
+                        <p>Avg ROI</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-content">
+                        <h3 id="successRate">73%</h3>
+                        <p>Success Rate</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-navigation">
+            <button class="tab-button active" data-tab="scanner">
+                <span class="tab-icon">🔍</span>
+                Market Scanner
+            </button>
+            <button class="tab-button" data-tab="tracker">
+                <span class="tab-icon">📊</span>
+                Price Tracker
+            </button>
+            <button class="tab-button" data-tab="alerts">
+                <span class="tab-icon">🔔</span>
+                Alerts
+                <span class="alert-badge">3</span>
+            </button>
+            <button class="tab-button" data-tab="analytics">
+                <span class="tab-icon">📈</span>
+                Analytics
+            </button>
+            <button class="tab-button" data-tab="settings">
+                <span class="tab-icon">⚙️</span>
+                Settings
+            </button>
+        </nav>
+
+        <!-- Market Scanner Tab -->
+        <div class="tab-content active" id="scanner-tab">
+            <div class="tab-header">
+                <div class="tab-title">
+                    <h2>Real-Time Market Scanner</h2>
+                    <div class="scanner-status">
+                        <span class="status-indicator scanning"></span>
+                        <span>Scanning 247 items</span>
+                    </div>
+                </div>
+                <div class="tab-actions">
+                    <button class="btn btn--secondary" id="refreshData">
+                        <span class="refresh-icon">🔄</span>
+                        Refresh
+                    </button>
+                    <input type="text" class="search-input" id="itemSearch" placeholder="Search items...">
+                </div>
+            </div>
+
+            <div class="scanner-filters">
+                <select class="form-control" id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="Pokemon">Pokemon Cards</option>
+                    <option value="Sports Cards">Sports Cards</option>
+                    <option value="Magic">Magic Cards</option>
+                </select>
+                <select class="form-control" id="signalFilter">
+                    <option value="">All Signals</option>
+                    <option value="Strong Buy">Strong Buy</option>
+                    <option value="Moderate Buy">Moderate Buy</option>
+                    <option value="Hold">Hold</option>
+                    <option value="Moderate Sell">Moderate Sell</option>
+                </select>
+                <select class="form-control" id="roiFilter">
+                    <option value="">All ROI</option>
+                    <option value="15">ROI > 15%</option>
+                    <option value="10">ROI > 10%</option>
+                    <option value="5">ROI > 5%</option>
+                </select>
+                <select class="form-control" id="riskFilter">
+                    <option value="">All Risk</option>
+                    <option value="Low">Low Risk</option>
+                    <option value="Medium">Medium Risk</option>
+                    <option value="High">High Risk</option>
+                </select>
+            </div>
+
+            <div class="scanner-table-container">
+                <table class="scanner-table" id="scannerTable">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Current Price (CAD)</th>
+                            <th>Last Sold (eBay)</th>
+                            <th>TCGPlayer</th>
+                            <th>PriceCharting</th>
+                            <th>Buy Signal</th>
+                            <th>Sell Signal</th>
+                            <th>ROI Potential</th>
+                            <th>Risk</th>
+                            <th>Liquidity</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scannerTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Price Tracker Tab -->
+        <div class="tab-content" id="tracker-tab">
+            <div class="tab-header">
+                <h2>Price Tracker</h2>
+                <button class="btn btn--primary" id="addToWatchlist">+ Add to Watchlist</button>
+            </div>
+
+            <div class="tracker-grid">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Price History</h3>
+                        <select class="form-control chart-timeframe" id="timeframeSelect">
+                            <option value="7d">7 Days</option>
+                            <option value="30d" selected>30 Days</option>
+                            <option value="90d">90 Days</option>
+                            <option value="1y">1 Year</option>
+                        </select>
+                    </div>
+                    <div class="chart-wrapper" style="position: relative; height: 400px;">
+                        <canvas id="priceHistoryChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Market Comparison</h3>
+                    </div>
+                    <div class="chart-wrapper" style="position: relative; height: 400px;">
+                        <canvas id="marketComparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="watchlist-section">
+                <h3>Your Watchlist</h3>
+                <div class="watchlist-grid" id="watchlistGrid">
+                    <!-- Watchlist items will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts Tab -->
+        <div class="tab-content" id="alerts-tab">
+            <div class="tab-header">
+                <h2>Smart Alerts</h2>
+                <button class="btn btn--primary" id="createAlert">+ Create Alert</button>
+            </div>
+
+            <div class="alerts-grid">
+                <div class="alert-types">
+                    <div class="alert-type-card active">
+                        <h3>Price Alerts</h3>
+                        <p>Get notified when items reach target prices</p>
+                        <div class="alert-count">8 active</div>
+                    </div>
+                    <div class="alert-type-card">
+                        <h3>Opportunity Alerts</h3>
+                        <p>Alerts for price gaps between platforms</p>
+                        <div class="alert-count">3 active</div>
+                    </div>
+                    <div class="alert-type-card">
+                        <h3>Market Movement</h3>
+                        <p>Sudden price spikes or drops</p>
+                        <div class="alert-count">2 active</div>
+                    </div>
+                </div>
+
+                <div class="active-alerts">
+                    <h3>Active Alerts</h3>
+                    <div class="alert-list" id="alertList">
+                        <div class="alert-item high-priority">
+                            <div class="alert-icon">🔥</div>
+                            <div class="alert-content">
+                                <h4>Strong Buy Signal: Charizard Base Set</h4>
+                                <p>Price gap detected: 18.5% ROI potential</p>
+                                <div class="alert-meta">2 minutes ago • High Priority</div>
+                            </div>
+                            <div class="alert-actions">
+                                <button class="btn btn--sm btn--primary">View</button>
+                                <button class="btn btn--sm btn--secondary">Dismiss</button>
+                            </div>
+                        </div>
+                        <div class="alert-item medium-priority">
+                            <div class="alert-icon">💰</div>
+                            <div class="alert-content">
+                                <h4>Price Target Reached: Connor McDavid RC</h4>
+                                <p>Current price: $285 CAD (Target: $280)</p>
+                                <div class="alert-meta">15 minutes ago • Medium Priority</div>
+                            </div>
+                            <div class="alert-actions">
+                                <button class="btn btn--sm btn--primary">View</button>
+                                <button class="btn btn--sm btn--secondary">Dismiss</button>
+                            </div>
+                        </div>
+                        <div class="alert-item low-priority">
+                            <div class="alert-icon">📈</div>
+                            <div class="alert-content">
+                                <h4>Market Trend: Pokemon Base Set Booster Box</h4>
+                                <p>Upward trend confirmed, 9.8% ROI potential</p>
+                                <div class="alert-meta">1 hour ago • Low Priority</div>
+                            </div>
+                            <div class="alert-actions">
+                                <button class="btn btn--sm btn--primary">View</button>
+                                <button class="btn btn--sm btn--secondary">Dismiss</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div class="tab-content" id="analytics-tab">
+            <div class="tab-header">
+                <h2>Market Analytics</h2>
+                <div class="analytics-period">
+                    <select class="form-control" id="analyticsPeriod">
+                        <option value="30d" selected>Last 30 Days</option>
+                        <option value="90d">Last 90 Days</option>
+                        <option value="1y">Last Year</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>ROI Distribution</h3>
+                    </div>
+                    <div class="chart-wrapper" style="position: relative; height: 300px;">
+                        <canvas id="roiDistributionChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Market Trends</h3>
+                    </div>
+                    <div class="chart-wrapper" style="position: relative; height: 300px;">
+                        <canvas id="marketTrendsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Category Performance</h3>
+                    </div>
+                    <div class="chart-wrapper" style="position: relative; height: 300px;">
+                        <canvas id="categoryPerformanceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Risk vs Return</h3>
+                    </div>
+                    <div class="chart-wrapper" style="position: relative; height: 300px;">
+                        <canvas id="riskReturnChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div class="tab-content" id="settings-tab">
+            <div class="tab-header">
+                <h2>Settings</h2>
+            </div>
+
+            <div class="settings-grid">
+                <div class="settings-section">
+                    <h3>Trading Preferences</h3>
+                    <div class="form-group">
+                        <label class="form-label">Default Currency</label>
+                        <select class="form-control" id="defaultCurrency">
+                            <option value="CAD" selected>CAD - Canadian Dollar</option>
+                            <option value="USD">USD - US Dollar</option>
+                            <option value="EUR">EUR - Euro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Minimum ROI Threshold (%)</label>
+                        <input type="number" class="form-control" id="minROI" value="10" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Risk Tolerance</label>
+                        <select class="form-control" id="riskTolerance">
+                            <option value="low">Conservative</option>
+                            <option value="medium" selected>Moderate</option>
+                            <option value="high">Aggressive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Alert Settings</h3>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="emailAlerts" checked>
+                            <span class="checkmark"></span>
+                            Email Notifications
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="pushAlerts" checked>
+                            <span class="checkmark"></span>
+                            Push Notifications
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Alert Frequency</label>
+                        <select class="form-control" id="alertFrequency">
+                            <option value="realtime" selected>Real-time</option>
+                            <option value="hourly">Hourly</option>
+                            <option value="daily">Daily</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Display Settings</h3>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="darkMode">
+                            <span class="checkmark"></span>
+                            Dark Mode
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Refresh Interval (seconds)</label>
+                        <select class="form-control" id="refreshInterval">
+                            <option value="5">5 seconds</option>
+                            <option value="10" selected>10 seconds</option>
+                            <option value="30">30 seconds</option>
+                            <option value="60">1 minute</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Trading Calculator</h3>
+                    <div class="calculator-section">
+                        <h4>Grading Cost Calculator</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Card Value (CAD)</label>
+                                <input type="number" class="form-control" id="cardValue" placeholder="500">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Grading Service</label>
+                                <select class="form-control" id="gradingService">
+                                    <option value="psa">PSA ($25)</option>
+                                    <option value="bgs">BGS ($30)</option>
+                                    <option value="cgc">CGC ($20)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="calculator-result">
+                            <div class="result-item">
+                                <span>Grading Cost:</span>
+                                <span id="gradingCost">$25 CAD</span>
+                            </div>
+                            <div class="result-item">
+                                <span>Estimated PSA 9 Value:</span>
+                                <span id="estimatedValue">$750 CAD</span>
+                            </div>
+                            <div class="result-item success">
+                                <span>Potential Profit:</span>
+                                <span id="potentialProfit">+$225 CAD</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Alert Modal -->
+    <div class="modal hidden" id="alertModal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Alert</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="alertForm">
+                    <div class="form-group">
+                        <label class="form-label">Alert Type</label>
+                        <select class="form-control" id="alertType">
+                            <option value="price">Price Alert</option>
+                            <option value="opportunity">Opportunity Alert</option>
+                            <option value="movement">Market Movement</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Item</label>
+                        <input type="text" class="form-control" id="alertItem" placeholder="Search for item...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Condition</label>
+                        <input type="text" class="form-control" id="alertCondition" placeholder="e.g., Price below $500">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--secondary">Cancel</button>
+                <button class="btn btn--primary">Create Alert</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
